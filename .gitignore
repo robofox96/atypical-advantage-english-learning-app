@@ -1,12 +1,22 @@
-# OS
-.DS_Store
-Thumbs.db
-
-# Editors / IDEs
-.vscode/
-.idea/
+# Miscellaneous
+*.class
+*.log
+*.pyc
 *.swp
-*.swo
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
 
 # Environment & secrets
 .env
@@ -15,43 +25,40 @@ Thumbs.db
 *.pem
 *.key
 
-# Dependencies
+# Common dependency/build folders from hackathon tooling
 node_modules/
-.pnp
-.pnp.js
-
-# Build output
 dist/
-build/
 out/
 .next/
 .nuxt/
-coverage/
-
-# Python
 __pycache__/
-*.py[cod]
-*$py.class
+.pytest_cache/
 .venv/
 venv/
 env/
-.pytest_cache/
 
-# Flutter / Dart
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
 .dart_tool/
-.flutter-plugins
 .flutter-plugins-dependencies
-.packages
 .pub-cache/
 .pub/
-*.iml
+/build/
+/coverage/
 
-# Logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
+# Symbolication related
+app.*.symbols
 
-# Misc
-*.tmp
-*.bak
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release

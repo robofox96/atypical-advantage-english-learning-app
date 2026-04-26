@@ -1,105 +1,74 @@
-# Project Title
+# Atypical English
 
-One-line description of what you built and who it's for.
+A Flutter implementation of a visual-first written English learning app for the Atypical Advantage hackathon brief.
 
-<!--
-  Add a cover image, a key screenshot, or a short demo GIF here.
-  Save the file under /assets and reference it like:  ![Cover](assets/cover.png)
--->
+The app opens directly to Home with a default learner profile. It includes no login/signup, audio, sign language, lip reading, phonics, microphone usage, or timed pressure.
 
+## What Is Included
 
-## The Organization
+- Home dashboard with learner profile, points, progress, and selected path.
+- Lumio-led pre-assessment matching the supplied purple/lavender/gold visual system.
+- Parent profile/dashboard linked to the local learner profile.
+- Daily streaks, best streaks, daily lesson goals, and review queue.
+- Object Explorer for experiential learning: camera/picture input becomes object, spelling, article use, and a simple sentence.
+- Goa-inspired level map with locked, unlocked, completed, and recommended nodes.
+- Chapter and lesson navigation.
+- Lesson player with concept, meaning map, practice, retry, reveal-answer, and score flow.
+- Tappable animated scene cards and trace coaching that responds to learner strokes.
+- Animated shadow-hand cues for tapping, arranging tiles, and tracing interactions.
+- 4 child-first core courses with 32 playable lessons.
+- 1 adult workplace bonus course with 8 playable lessons.
+- Five exercise families: drag/drop-style tile building, match, tracing, fill blank, and arrange sentence.
+- Local progress persistence through `shared_preferences`.
 
-Pick the one you are building for and delete the other. Add 2–3 lines on the organization in your own words.
+## Local Setup
 
-- 🐕 **INDOGETHER**: trains street dogs to become therapy, guide, and support companions for seniors and people with disabilities, giving Indie pups meaningful roles.
-- 💼 **Atypical Advantage**: India's largest livelihood platform for Persons with Disabilities (PWD), bridging supply and demand so that persons with disabilities can earn a dignified income.
+Flutter and Dart are required. They were not installed in this environment when the project was created.
 
-📄 Original brief: [`Briefs/<Your_Org>_Brief.pdf`](Briefs/)
-
-
-## The Problem
-
-In 3-5 bullets, summarize the problem you are solving, in your own words, not copy-pasted from the brief.
-
-- Problem point 1
-- Problem point 2
-- Problem point 3
-
-
-## Our Solution
-
-One short paragraph: what you built, the core idea behind it, and who benefits.
-
-### Key Features
-
-- **Feature 1**: one line on what it does
-- **Feature 2**: one line on what it does
-- **Feature 3**: one line on what it does
-
-
-## Screenshots & Demo
-
-<!--
-  Drop 2–4 screenshots or a short demo clip here. Save files under /assets and
-  reference them in the table below, e.g.  ![home](assets/home.png)
--->
-
-| Screen / Flow | Preview |
-|---------------|---------|
-| Home         | _add screenshot_ |
-| Core flow    | _add screenshot_ |
-
-- 🎥 **Walkthrough video:** <link>
-- 🎨 **Figma prototype:** <link>
-- 🧪 **Live demo / deployed link:** <link, if any>
-
-
-## How It Works / How to Use or Run
-
-A short explanation of the user journey or the system, step by step. 5–10 lines is plenty.
-
-1. Step one: what the user sees or does
-2. Step two: what the system does
-3. Step three: the outcome
-
-
-### If you built an app / code
-
-```
-add your run instructions
+```bash
+flutter pub get
+flutter run
+flutter test
 ```
 
-### If you built a design / prototype / documentation
+## Vision Endpoint
 
-Insert clear instructions on how the end-user will be using your solution.
+There is no official public Google Lens mobile API wired directly into the app.
+For production, use the Lens-like gateway pattern so credentials stay outside
+the client. Run with a Google Cloud Vision or ML Kit-backed endpoint:
 
-## Links & Resources
+```bash
+flutter run --dart-define=VISION_ENDPOINT=https://your-backend.example/vision-label
+```
 
-Add all links and resources
+The endpoint receives:
 
-- 📁 **Google Drive (all working files):** <link>
-- 🎨 **Figma / design file:** <link>
-- 🎥 **Demo video:** <link>
-- 📊 **Presentation:** <link>
-- 🔗 **Any other:** <link>
+```json
+{ "imageBase64": "..." }
+```
 
-> Commit the final exports of anything important to this repo too. Drive links rot, git history doesn't.
+It can return a simple payload:
 
+```json
+{ "word": "cup", "confidence": 0.93 }
+```
 
-## Team
+or a Cloud Vision-style response with `localizedObjectAnnotations` or
+`labelAnnotations`.
 
-| Name | Role | Email |
-|------|------|-------|
-| Person 1 | Design / Dev / Research / PM | person1@example.com |
-| Person 2 | Design / Dev / Research / PM | person2@example.com |
-| Person 3 | Design / Dev / Research / PM | person3@example.com |
+For a restricted hackathon demo key, the app can also call Google Cloud Vision
+directly:
 
+```bash
+flutter run --dart-define=GOOGLE_CLOUD_VISION_API_KEY=your_restricted_key
+```
 
-## Acknowledgements
+Without either define, Object Explorer stays in demo mode for walkthroughs.
 
-Thanks to the NGO stakeholders who shared the brief, the organizers, and anyone else who helped.
+If platform directories are missing after a manual checkout, run:
 
-## License
+```bash
+flutter create --project-name atypical_english --platforms=android,ios,web .
+```
 
-This project is released under the [MIT License](LICENSE).
+Then rerun `flutter pub get`.
