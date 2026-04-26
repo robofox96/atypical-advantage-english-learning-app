@@ -227,6 +227,38 @@ void main() {
     expect(find.text('Adventure Trail'), findsOneWidget);
     expect(find.byKey(const ValueKey('level-1')), findsOneWidget);
   });
+
+  testWidgets('object writing lesson opens from home card', (tester) async {
+    SharedPreferences.setMockInitialValues({'placement_complete': true});
+
+    await tester.pumpWidget(const AtypicalEnglishApp());
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('open-object-writing')),
+      340,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    await tester.tap(find.byKey(const ValueKey('open-object-writing')));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+
+    expect(find.text('Choose an object'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('object-marker-SUN')));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+
+    expect(find.text('SUN'), findsOneWidget);
+    expect(find.text('Say it'), findsNothing);
+    expect(find.text('This is SUN'), findsNothing);
+    expect(
+        find.byKey(const ValueKey('object-tracing-video-SUN')), findsOneWidget);
+  });
 }
 
 List<Offset> _cShapeAroundB() {

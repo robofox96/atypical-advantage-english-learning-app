@@ -12,6 +12,7 @@ dependencies:
   http: ^1.2.2
   image_picker: ^1.1.2
   shared_preferences: ^2.3.3
+  tracing_game: ^0.0.4+1
 
 dev_dependencies:
   flutter_test:
@@ -23,3 +24,5 @@ flutter:
   assets:
     - assets/illustrations/
     - assets/rewards/
+    - assets/object_lessons/
+    - assets/object_lessons/images/

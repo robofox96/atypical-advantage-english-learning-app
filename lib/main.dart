@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tracing_game/tracing_game.dart';
 
 void main() {
   runApp(const AtypicalEnglishApp());
@@ -95,6 +96,906 @@ class _AtypicalEnglishAppState extends State<AtypicalEnglishApp> {
               : PlacementScreen(state: appState),
         );
       },
+    );
+  }
+}
+
+class _ObjectWritingCard extends StatelessWidget {
+  const _ObjectWritingCard({required this.onOpen});
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: InkWell(
+        key: const ValueKey('open-object-writing'),
+        borderRadius: BorderRadius.circular(24),
+        onTap: onOpen,
+        child: Container(
+          height: 180,
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: const LinearGradient(
+              begin: Alignment.topRight,
+              end: Alignment.bottomLeft,
+              colors: [
+                Color(0xFFFFF6E7),
+                Color(0xFFE8F5FF),
+                Color(0xFFF3E9FF),
+              ],
+            ),
+          ),
+          child: Stack(
+            children: [
+              const Positioned(
+                right: 18,
+                top: 10,
+                child:
+                    Icon(Icons.draw_rounded, color: AppTheme.coral, size: 70),
+              ),
+              const Positioned(
+                right: 0,
+                bottom: 4,
+                child: _AnimatedBuddy(color: AppTheme.gold),
+              ),
+              Positioned(
+                left: 0,
+                right: 110,
+                top: 0,
+                child: Text(
+                  'Write with objects',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 132,
+                top: 48,
+                child: Text(
+                  'Tap a picture, see the word, trace it, then write it.',
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+              Positioned(
+                left: 0,
+                bottom: 0,
+                child: FilledButton.icon(
+                  onPressed: onOpen,
+                  icon: const Icon(Icons.create_rounded),
+                  label: const Text('Start learning'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum ObjectWritingStage { choose, observe, trace, celebrate }
+
+class ObjectLessonItem {
+  const ObjectLessonItem({
+    required this.word,
+    required this.icon,
+    required this.hotspot,
+    required this.color,
+    required this.encouragement,
+    required this.media,
+  });
+
+  final String word;
+  final IconData icon;
+  final Rect hotspot;
+  final Color color;
+  final String encouragement;
+  final ObjectLessonMedia media;
+}
+
+class ObjectLessonMedia {
+  const ObjectLessonMedia({
+    this.imageAsset,
+    this.tracingVideoAsset,
+  });
+
+  final String? imageAsset;
+  final String? tracingVideoAsset;
+}
+
+class ObjectWritingLessonScreen extends StatefulWidget {
+  const ObjectWritingLessonScreen({super.key});
+
+  @override
+  State<ObjectWritingLessonScreen> createState() =>
+      _ObjectWritingLessonScreenState();
+}
+
+class _ObjectWritingLessonScreenState extends State<ObjectWritingLessonScreen> {
+  static const _sceneImageAsset =
+      'assets/object_lessons/images/words_around_us.jpeg';
+
+  static const List<ObjectLessonItem> _items = <ObjectLessonItem>[
+    ObjectLessonItem(
+      word: 'SUN',
+      icon: Icons.wb_sunny_rounded,
+      hotspot: Rect.fromLTWH(0.20, 0.12, 0.22, 0.12),
+      color: AppTheme.gold,
+      encouragement: 'Great! Now you try. Write SUN.',
+      media: ObjectLessonMedia(
+        imageAsset: 'assets/object_lessons/images/sun_crop.jpeg',
+        tracingVideoAsset: 'assets/object_lessons/videos/sun_trace.mp4',
+      ),
+    ),
+    ObjectLessonItem(
+      word: 'MOM',
+      icon: Icons.face_3_rounded,
+      hotspot: Rect.fromLTWH(0.18, 0.46, 0.27, 0.16),
+      color: AppTheme.blue,
+      encouragement: 'Write MOM with round curves and straight lines.',
+      media: ObjectLessonMedia(
+        imageAsset: 'assets/object_lessons/images/mom_crop.jpeg',
+        tracingVideoAsset: 'assets/object_lessons/videos/mom_trace.mp4',
+      ),
+    ),
+    ObjectLessonItem(
+      word: 'BOY',
+      icon: Icons.face_rounded,
+      hotspot: Rect.fromLTWH(0.54, 0.47, 0.22, 0.15),
+      color: AppTheme.coral,
+      encouragement: 'Write BOY slowly and steady.',
+      media: ObjectLessonMedia(
+        imageAsset: 'assets/object_lessons/images/boy_crop.jpeg',
+        tracingVideoAsset: 'assets/object_lessons/videos/boy_trace.mp4',
+      ),
+    ),
+    ObjectLessonItem(
+      word: 'DOG',
+      icon: Icons.pets_rounded,
+      hotspot: Rect.fromLTWH(0.70, 0.61, 0.24, 0.14),
+      color: AppTheme.teal,
+      encouragement: 'Write DOG slowly and steady.',
+      media: ObjectLessonMedia(
+        imageAsset: 'assets/object_lessons/images/dog_crop.jpeg',
+        tracingVideoAsset: 'assets/object_lessons/videos/dog_trace.mp4',
+      ),
+    ),
+    ObjectLessonItem(
+      word: 'BOX',
+      icon: Icons.inventory_2_rounded,
+      hotspot: Rect.fromLTWH(0.33, 0.77, 0.19, 0.10),
+      color: AppTheme.gold,
+      encouragement: 'Write BOX with careful straight lines.',
+      media: ObjectLessonMedia(
+        imageAsset: 'assets/object_lessons/images/box_crop.jpeg',
+        tracingVideoAsset: 'assets/object_lessons/videos/box_trace.mp4',
+      ),
+    ),
+    ObjectLessonItem(
+      word: 'POT',
+      icon: Icons.local_florist_rounded,
+      hotspot: Rect.fromLTWH(0.05, 0.74, 0.30, 0.16),
+      color: AppTheme.coral,
+      encouragement: 'Write POT with one round letter and two tall letters.',
+      media: ObjectLessonMedia(
+        imageAsset: 'assets/object_lessons/images/pot_crop.jpeg',
+        tracingVideoAsset: 'assets/object_lessons/videos/pot_trace.mp4',
+      ),
+    ),
+    ObjectLessonItem(
+      word: 'CAT',
+      icon: Icons.pets_rounded,
+      hotspot: Rect.fromLTWH(0.66, 0.76, 0.25, 0.12),
+      color: AppTheme.blue,
+      encouragement: 'Write CAT slowly and steady.',
+      media: ObjectLessonMedia(
+        imageAsset: 'assets/object_lessons/images/cat_crop.jpeg',
+        tracingVideoAsset: 'assets/object_lessons/videos/cat_trace.mp4',
+      ),
+    ),
+    ObjectLessonItem(
+      word: 'BUG',
+      icon: Icons.bug_report_rounded,
+      hotspot: Rect.fromLTWH(0.66, 0.87, 0.23, 0.09),
+      color: AppTheme.mint,
+      encouragement: 'Write BUG with strong straight lines and curves.',
+      media: ObjectLessonMedia(
+        imageAsset: 'assets/object_lessons/images/bug_crop.jpeg',
+        tracingVideoAsset: 'assets/object_lessons/videos/bug_trace.mp4',
+      ),
+    ),
+  ];
+
+  ObjectWritingStage stage = ObjectWritingStage.choose;
+  int currentIndex = 0;
+  bool traceComplete = false;
+  int traceResetCount = 0;
+  final Set<String> completedWords = <String>{};
+
+  ObjectLessonItem? get _currentItemOrNull =>
+      stage == ObjectWritingStage.choose ? null : _items[currentIndex];
+
+  void _selectItem(ObjectLessonItem item) {
+    final index = _items.indexOf(item);
+    if (index == -1) return;
+    setState(() {
+      currentIndex = index;
+      stage = ObjectWritingStage.observe;
+      traceComplete = false;
+      traceResetCount = 0;
+    });
+  }
+
+  void _goToTrace() {
+    setState(() {
+      stage = ObjectWritingStage.trace;
+      traceComplete = false;
+      traceResetCount = 0;
+    });
+  }
+
+  void _watchAgain() {
+    setState(() {
+      stage = ObjectWritingStage.observe;
+      traceComplete = false;
+    });
+  }
+
+  void _handleDone() {
+    final item = _currentItemOrNull;
+    if (item == null) return;
+    if (!traceComplete) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Trace the full word first.')),
+      );
+      return;
+    }
+    setState(() {
+      completedWords.add(item.word);
+      stage = ObjectWritingStage.celebrate;
+    });
+  }
+
+  void _resetToChoose() {
+    setState(() {
+      stage = ObjectWritingStage.choose;
+      traceComplete = false;
+    });
+  }
+
+  void _goToNextWord() {
+    final nextIndex = (currentIndex + 1) % _items.length;
+    setState(() {
+      currentIndex = nextIndex;
+      stage = ObjectWritingStage.observe;
+      traceComplete = false;
+      traceResetCount = 0;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final item = _currentItemOrNull;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Lesson: Objects'),
+        backgroundColor: AppTheme.cream,
+      ),
+      body: Stack(
+        children: [
+          const Positioned.fill(child: AnimatedHomeBackdrop()),
+          SafeArea(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 280),
+              child: switch (stage) {
+                ObjectWritingStage.choose => _buildChooseStage(),
+                ObjectWritingStage.observe =>
+                  _buildObserveStage(context, item!),
+                ObjectWritingStage.trace => _buildTraceStage(context, item!),
+                ObjectWritingStage.celebrate =>
+                  _buildCelebrateStage(context, item!),
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChooseStage() {
+    return ListView(
+      key: const ValueKey('object-stage-choose'),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+      children: [
+        const _ObjectLessonProgressIndicator(
+          currentStep: 0,
+          label: 'Choose an object',
+        ),
+        const SizedBox(height: 18),
+        _ObjectScene(
+          items: _items,
+          selected: _currentItemOrNull,
+          completed: completedWords,
+          onSelect: _selectItem,
+        ),
+        const SizedBox(height: 22),
+        const _LumioHint(
+          text: 'Look at the picture. Tap on an object you want to learn.',
+        ),
+        if (completedWords.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Completed words',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final word in completedWords)
+                        Chip(
+                          avatar: const Icon(Icons.check_rounded,
+                              color: Colors.white),
+                          label: Text(word,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white)),
+                          backgroundColor: AppTheme.teal,
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildObserveStage(BuildContext context, ObjectLessonItem item) {
+    return ListView(
+      key: const ValueKey('object-stage-observe'),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+      children: [
+        const _ObjectLessonProgressIndicator(
+          currentStep: 1,
+          label: 'See the word & watch tracing',
+        ),
+        const SizedBox(height: 18),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              children: [
+                _ObjectLessonImage(item: item),
+                const SizedBox(height: 16),
+                Text(
+                  item.word,
+                  style: Theme.of(context).textTheme.headlineLarge,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _TracingVideoSlot(item: item),
+                const SizedBox(height: 14),
+                Text(
+                  'Let\'s write it! Watch carefully.',
+                  style: Theme.of(context).textTheme.bodyLarge,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: _goToTrace,
+                  icon: const Icon(Icons.edit_rounded),
+                  label: const Text('I\'m ready to write'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        TextButton.icon(
+          onPressed: _resetToChoose,
+          icon: const Icon(Icons.arrow_back_rounded),
+          label: const Text('Choose another object'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildTraceStage(BuildContext context, ObjectLessonItem item) {
+    return ListView(
+      key: const ValueKey('object-stage-trace'),
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+      children: [
+        const _ObjectLessonProgressIndicator(
+          currentStep: 2,
+          label: 'Write on canvas',
+        ),
+        const SizedBox(height: 18),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  item.encouragement,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 16),
+                _ObjectWordTracingGame(
+                  key: ValueKey(
+                      'object-word-trace-${item.word}-$traceResetCount'),
+                  word: item.word,
+                  complete: traceComplete,
+                  onFinished: () {
+                    if (!traceComplete) {
+                      setState(() => traceComplete = true);
+                    }
+                  },
+                  onClear: () {
+                    setState(() {
+                      traceComplete = false;
+                      traceResetCount += 1;
+                    });
+                  },
+                ),
+                const SizedBox(height: 18),
+                FilledButton.icon(
+                  key: const ValueKey('object-trace-done'),
+                  onPressed: _handleDone,
+                  icon: const Icon(Icons.check_circle_rounded),
+                  label: const Text('Done'),
+                ),
+                const SizedBox(height: 12),
+                TextButton.icon(
+                  onPressed: _watchAgain,
+                  icon: const Icon(Icons.replay_rounded),
+                  label: const Text('Watch again'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCelebrateStage(BuildContext context, ObjectLessonItem item) {
+    return Center(
+      key: const ValueKey('object-stage-celebrate'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const LumioMascot(
+                  size: 120,
+                  variant: LumioVariant.celebrate,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Awesome!',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'You wrote ${item.word}!',
+                  style: Theme.of(context).textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                FilledButton.icon(
+                  key: const ValueKey('object-next-word'),
+                  onPressed: _goToNextWord,
+                  icon: const Icon(Icons.arrow_forward_rounded),
+                  label: const Text('Next word'),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: _resetToChoose,
+                  icon: const Icon(Icons.map_rounded),
+                  label: const Text('Choose another object'),
+                ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('Back to home'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ObjectLessonImage extends StatelessWidget {
+  const _ObjectLessonImage({required this.item});
+
+  final ObjectLessonItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = item.media.imageAsset;
+    return Container(
+      height: 160,
+      width: 190,
+      decoration: BoxDecoration(
+        color: item.color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: AppTheme.ink, width: 3),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: asset == null
+          ? Icon(item.icon, size: 72, color: item.color)
+          : Image.asset(
+              asset,
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+              semanticLabel: item.word,
+            ),
+    );
+  }
+}
+
+class _ObjectScene extends StatelessWidget {
+  const _ObjectScene({
+    required this.items,
+    required this.selected,
+    required this.completed,
+    required this.onSelect,
+  });
+
+  final List<ObjectLessonItem> items;
+  final ObjectLessonItem? selected;
+  final Set<String> completed;
+  final ValueChanged<ObjectLessonItem> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: AspectRatio(
+          aspectRatio: 714 / 1280,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    _ObjectWritingLessonScreenState._sceneImageAsset,
+                    fit: BoxFit.cover,
+                  ),
+                  for (final item in items)
+                    _ObjectImageHotspot(
+                      item: item,
+                      size: constraints.biggest,
+                      selected: selected?.word == item.word,
+                      completed: completed.contains(item.word),
+                      onTap: () => onSelect(item),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ObjectImageHotspot extends StatelessWidget {
+  const _ObjectImageHotspot({
+    required this.item,
+    required this.size,
+    required this.selected,
+    required this.completed,
+    required this.onTap,
+  });
+
+  final ObjectLessonItem item;
+  final Size size;
+  final bool selected;
+  final bool completed;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final rect = Rect.fromLTWH(
+      item.hotspot.left * size.width,
+      item.hotspot.top * size.height,
+      item.hotspot.width * size.width,
+      item.hotspot.height * size.height,
+    );
+
+    return Positioned.fromRect(
+      rect: rect,
+      child: Semantics(
+        button: true,
+        label: 'Learn ${item.word}',
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: ValueKey('object-marker-${item.word}'),
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(18),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              decoration: BoxDecoration(
+                color: selected
+                    ? Colors.white.withValues(alpha: 0.16)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: selected
+                      ? AppTheme.teal
+                      : completed
+                          ? AppTheme.mint
+                          : Colors.transparent,
+                  width: selected || completed ? 3 : 0,
+                ),
+              ),
+              child: completed
+                  ? Align(
+                      alignment: Alignment.topRight,
+                      child: Container(
+                        margin: const EdgeInsets.all(4),
+                        width: 26,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          color: AppTheme.teal,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: const Icon(
+                          Icons.check_rounded,
+                          color: Colors.white,
+                          size: 16,
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ObjectLessonProgressIndicator extends StatelessWidget {
+  const _ObjectLessonProgressIndicator({
+    required this.currentStep,
+    required this.label,
+  });
+
+  final int currentStep;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            for (var i = 0; i < 3; i++)
+              Expanded(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 240),
+                  margin: EdgeInsets.only(left: i == 0 ? 0 : 6),
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color:
+                        i <= currentStep ? AppTheme.teal : AppTheme.purpleWash,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _LumioHint extends StatelessWidget {
+  const _LumioHint({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const LumioMascot(size: 92, variant: LumioVariant.happy),
+        const SizedBox(width: 12),
+        Expanded(child: _SpeechBubble(text: text)),
+      ],
+    );
+  }
+}
+
+class _TracingVideoSlot extends StatelessWidget {
+  const _TracingVideoSlot({required this.item});
+
+  final ObjectLessonItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: ValueKey('object-tracing-video-${item.word}'),
+      height: 220,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppTheme.ink, width: 3),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: item.color.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(19),
+              ),
+            ),
+          ),
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 76,
+                  height: 76,
+                  decoration: BoxDecoration(
+                    color: item.color,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppTheme.ink, width: 3),
+                  ),
+                  child: const Icon(
+                    Icons.play_arrow_rounded,
+                    color: Colors.white,
+                    size: 48,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Watch ${item.word}',
+                  style: Theme.of(context).textTheme.titleLarge,
+                  textAlign: TextAlign.center,
+                ),
+                if (item.media.tracingVideoAsset != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    'Tracing video',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ObjectWordTracingGame extends StatelessWidget {
+  const _ObjectWordTracingGame({
+    required this.word,
+    required this.complete,
+    required this.onFinished,
+    required this.onClear,
+    super.key,
+  });
+
+  final String word;
+  final bool complete;
+  final VoidCallback onFinished;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          key: ValueKey('guided-word-trace-$word'),
+          height: 250,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppTheme.ink, width: 3),
+          ),
+          child: TracingWordGame(
+            showAnchor: true,
+            loadingIndictor: const Center(child: CircularProgressIndicator()),
+            words: [
+              TraceWordModel(
+                word: word,
+                traceShapeOptions: TraceShapeOptions(
+                  dottedColor: AppTheme.ink.withValues(alpha: 0.22),
+                  indexColor: AppTheme.purpleDark,
+                  innerPaintColor: AppTheme.teal,
+                  outerPaintColor: AppTheme.ink.withValues(alpha: 0.06),
+                ),
+              ),
+            ],
+            onGameFinished: (_) async => onFinished(),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: complete
+                ? AppTheme.mint.withValues(alpha: 0.28)
+                : AppTheme.purpleSoft,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: complete ? AppTheme.teal : AppTheme.blue,
+              width: 2,
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                complete ? Icons.check_circle_rounded : Icons.touch_app_rounded,
+                color: complete ? AppTheme.teal : AppTheme.blue,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  complete
+                      ? 'Word traced. Tap Done.'
+                      : 'Follow the dots in order.',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        Center(
+          child: OutlinedButton.icon(
+            onPressed: onClear,
+            icon: const Icon(Icons.cleaning_services_rounded),
+            label: const Text('Clear'),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -3532,6 +4433,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     context,
                     MaterialPageRoute(
                       builder: (_) => const VisionExplorerScreen(),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                _ObjectWritingCard(
+                  onOpen: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const ObjectWritingLessonScreen(),
                     ),
                   ),
                 ),
